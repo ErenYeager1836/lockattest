@@ -1,0 +1,50 @@
+name: lockattest
+description: Verify that every file in pylock.toml is attested by the publisher pinned for it (PEP 740 / PEP 751).
+branding:
+  icon: lock
+  color: blue
+inputs:
+  lockfile:
+    description: Path to the pylock.toml file.
+    default: pylock.toml
+  command:
+    description: "verify (check attestations online), pin-check (fail if pins are missing or stale), or diff (compare pins with the base branch, offline)."
+    default: verify
+  base:
+    description: "For diff: the git ref to compare against. Defaults to the pull request's base branch."
+    default: ""
+  strict:
+    description: Also fail on packages that have no pinned identity.
+    default: "false"
+  args:
+    description: Extra arguments passed to lockattest.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v6
+    - shell: bash
+      env:
+        LOCKFILE: ${{ inputs.lockfile }}
+        COMMAND: ${{ inputs.command }}
+        BASE: ${{ inputs.base || github.base_ref }}
+        STRICT: ${{ inputs.strict }}
+        ARGS: ${{ inputs.args }}
+      run: |
+        set -euo pipefail
+        run() { uvx --python 3.12 --from "$GITHUB_ACTION_PATH" lockattest "$@"; }
+        strict=()
+        if [ "$STRICT" = "true" ]; then strict=(--strict); fi
+        # shellcheck disable=SC2086
+        case "$COMMAND" in
+          verify)
+            run verify "$LOCKFILE" --format github "${strict[@]}" $ARGS ;;
+          pin-check)
+            run pin "$LOCKFILE" --check --format github $ARGS ;;
+          diff)
+            if [ -z "$BASE" ]; then echo "::error::diff needs a base ref (input 'base')"; exit 2; fi
+            git fetch --no-tags --depth=1 origin "$BASE"
+            run diff git:FETCH_HEAD "$LOCKFILE" --format github "${strict[@]}" $ARGS ;;
+          *)
+            echo "::error::unknown command '$COMMAND' (verify, pin-check, diff)"; exit 2 ;;
+        esac

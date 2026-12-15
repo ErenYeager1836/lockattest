@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        include:
+          - os: macos-latest
+            python: "3.13"
+          - os: windows-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv venv --python ${{ matrix.python }} && uv pip install -e . pytest
+      - run: uv run --no-sync pytest -q
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx ruff check . && uvx ruff format --check .
+
+  live:
+    # Real pypi.org, real Sigstore trust root over TUF.
+    name: Live PyPI checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.12 && uv pip install -e . pytest
+      - run: uv run --no-sync pytest -q -m network
+      # The repository's own lockfile is pinned with lockattest; it must still verify.
+      - run: uv run --no-sync lockattest verify pylock.toml --format github
+      # And the pins must be current: re-pinning would change nothing.
+      - run: uv run --no-sync lockattest pin pylock.toml --check --baseline none --format github
+
+  action:
+    name: GitHub Action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          lockfile: pylock.toml
+      - if: github.event_name == 'pull_request'
+        uses: ./
+        with:
+          lockfile: pylock.toml
+          command: diff
