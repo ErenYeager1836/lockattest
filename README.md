@@ -2,9 +2,13 @@
 
 [![CI](https://github.com/ErenYeager1836/lockattest/actions/workflows/ci.yml/badge.svg)](https://github.com/ErenYeager1836/lockattest/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/lockattest)](https://pypi.org/project/lockattest/)
+[![Downloads](https://img.shields.io/pypi/dm/lockattest)](https://pypistats.org/packages/lockattest)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 Your lockfile pins **what** you install. lockattest pins **who published it**.
+
+![Demo: a real run, recorded from docs/demo/demo.sh](docs/demo.gif)
 
 PyPI now attaches Sigstore attestations to most new releases of popular
 packages (PEP 740), naming the repository and workflow that published each
