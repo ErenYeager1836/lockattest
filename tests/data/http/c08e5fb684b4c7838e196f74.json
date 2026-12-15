@@ -1,0 +1,44 @@
+{
+ "files": [
+  {
+   "core-metadata": {
+    "sha256": "067ccfe9a9c2bab291a27fa8662536adbd63ab12e3da003ae5dffdb0d20b2061"
+   },
+   "data-dist-info-metadata": {
+    "sha256": "067ccfe9a9c2bab291a27fa8662536adbd63ab12e3da003ae5dffdb0d20b2061"
+   },
+   "filename": "sampleproject-4.0.0-py3-none-any.whl",
+   "hashes": {
+    "sha256": "c23e447ea90d796d1e645c35c4b2de125040add12a845825546f91c93f391b6b"
+   },
+   "provenance": "https://pypi.org/integrity/sampleproject/4.0.0/sampleproject-4.0.0-py3-none-any.whl/provenance",
+   "requires-python": ">=3.9",
+   "size": 4661,
+   "upload-time": "2024-11-06T22:37:09.220617Z",
+   "url": "https://files.pythonhosted.org/packages/d7/73/c16e5f3f0d37c60947e70865c255a58dc408780a6474de0523afd0ec553a/sampleproject-4.0.0-py3-none-any.whl",
+   "yanked": false
+  },
+  {
+   "core-metadata": false,
+   "data-dist-info-metadata": false,
+   "filename": "sampleproject-4.0.0.tar.gz",
+   "hashes": {
+    "sha256": "0ace7980f82c5815ede4cd7bf9f6693684cec2ae47b9b7ade9add533b8627c6b"
+   },
+   "provenance": "https://pypi.org/integrity/sampleproject/4.0.0/sampleproject-4.0.0.tar.gz/provenance",
+   "requires-python": ">=3.9",
+   "size": 5760,
+   "upload-time": "2024-11-06T22:37:10.868088Z",
+   "url": "https://files.pythonhosted.org/packages/48/8c/c18d25735962870ccb6d1cd2ac7bde40008a332211055e260cb7ec4c6bab/sampleproject-4.0.0.tar.gz",
+   "yanked": false
+  }
+ ],
+ "meta": {
+  "_last-serial": 25862117,
+  "api-version": "1.4"
+ },
+ "name": "sampleproject",
+ "project-status": {
+  "status": "active"
+ }
+}
