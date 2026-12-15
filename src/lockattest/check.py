@@ -103,9 +103,33 @@ class FileEvidence:
 Verifier = Callable[[Any, Any, Distribution], None]
 
 
+class TrustRootError(Exception):
+    """Sigstore's trust root could not be loaded or refreshed."""
+
+
 def _sigstore_verify(offline: bool) -> Verifier:
+    """A verifier that refreshes Sigstore's trust root at most once.
+
+    pypi-attestations builds a new sigstore Verifier for every attestation, and
+    an online Verifier refreshes the TUF metadata each time. Done from several
+    threads at once, those refreshes race on the same cache directory. So the
+    refresh happens here, once, and every verification then runs offline
+    against the freshly updated cache.
+    """
+    if not offline:
+        from sigstore.errors import Error as SigstoreError
+        from sigstore.verify import Verifier as SigstoreVerifier
+
+        try:
+            SigstoreVerifier.production(offline=False)
+        except SigstoreError as exc:
+            raise TrustRootError(
+                f"cannot refresh Sigstore's trust root ({exc}); "
+                "use --offline to rely on the bundled one"
+            ) from exc
+
     def run(attestation: Any, publisher: Any, dist: Distribution) -> None:
-        attestation.verify(publisher, dist, offline=offline)
+        attestation.verify(publisher, dist, offline=True)
 
     return run
 

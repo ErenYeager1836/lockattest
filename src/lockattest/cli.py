@@ -167,9 +167,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None, fetcher: Fetcher | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if getattr(args, "offline", False):
-        # sigstore warns on every verification that TUF is not refreshed.
-        logging.getLogger("sigstore").setLevel(logging.ERROR)
+    # Verifications run against a trust root refreshed once up front, and
+    # sigstore warns on each of them that it is not refreshing it again.
+    logging.getLogger("sigstore").setLevel(logging.ERROR)
     try:
         if args.command == "diff":
             head = Lockfile.load(args.head)
@@ -209,7 +209,7 @@ def main(argv: list[str] | None = None, fetcher: Fetcher | None = None) -> int:
         elif args.output:
             Path(args.output).write_text(lock.dumps(), encoding="utf-8")
         return EXIT_FAIL if rep.failed() else EXIT_OK
-    except LockError as exc:
+    except (LockError, check.TrustRootError) as exc:
         print(f"lockattest: {exc}", file=sys.stderr)
         return EXIT_USAGE
     except KeyboardInterrupt:

@@ -284,3 +284,33 @@ def test_unknown_kind_is_reported_not_crashed(index):
     rep = check.verify(lock, index, offline=True)
     f = next(f for f in rep.findings if f.filename == SAMPLE_WHL)
     assert f.status is Status.MISMATCH
+
+
+def test_trust_root_refreshed_once_then_offline(monkeypatch, index):
+    """Refreshing TUF per attestation from parallel threads races on the cache."""
+    from sigstore.verify import Verifier as SigstoreVerifier
+
+    calls = []
+    real = SigstoreVerifier.production.__func__
+
+    def production(cls, offline=False):
+        calls.append(offline)
+        return real(cls, offline=True)
+
+    monkeypatch.setattr(SigstoreVerifier, "production", classmethod(production))
+    rep = check.pin(Lockfile(LOCK), index, offline=False, jobs=8)
+    assert not rep.failed()
+    assert calls.count(False) == 1  # one refresh, before any verification
+    assert len(calls) > 1 and all(calls[1:])
+
+
+def test_trust_root_failure_is_reported(monkeypatch, index):
+    from sigstore.errors import TUFError
+    from sigstore.verify import Verifier as SigstoreVerifier
+
+    def production(cls, offline=False):
+        raise TUFError("Failed to refresh TUF metadata")
+
+    monkeypatch.setattr(SigstoreVerifier, "production", classmethod(production))
+    with pytest.raises(check.TrustRootError, match="--offline"):
+        check.verify(Lockfile(LOCK), index)
